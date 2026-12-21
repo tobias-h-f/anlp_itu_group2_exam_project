@@ -35,65 +35,100 @@ Run them in this order. All of them are written for Google Colab with Google Dri
 
 ## Data
 
-**No data is in this repository.** The notebooks read it from Google Drive.
+**No data is in this repository.** The notebooks read and write it on Google Drive.
 
-| Data | How to get it |
+| Data | Where it comes from |
 |---|---|
 | DANSK | `uv run python tools/fetch_dansk.py` (Hugging Face `chcaa/dansk-ner`, pinned revision, CC BY-SA 4.0) |
-| DaN+ news, Twitter, Arto | Downloaded by notebook 2 on its first run (pinned commit of `bplank/DaNplus`) |
+| DaN+ news, Twitter, Arto | Downloaded by the notebooks (pinned commit of `bplank/DaNplus`) |
 | DaN+ Reddit dev/test | DaN+ ships these labels without text. `tools/fetch_danplus_reddit.py` rebuilds them from a Pushshift dump of r/Denmark; usage is at the top of the script |
-| Reddit/Bluesky posts, Gemma's labels, our 800 hand-labelled posts | **Not public.** They contain posts by real users (GDPR). Notebook 1 shows how to sample and tag your own |
+| Reddit/Bluesky posts | Sampled by notebook 1 (`nerproj-sample`) from public Hugging Face datasets at pinned revisions (`configs/sample/default.yaml`), then pseudonymised |
+| Gemma's labels | Made by notebook 1. Gemma's answers are cached, so with the cache the tagged files can be rebuilt without a GPU |
+| Our 800 hand-labelled posts | **Not public** (posts by real users, GDPR). Needed only by notebook 4 and `span_adv_score.ipynb` |
 
-The training notebooks (2, 3, 5) expect these files in `MyDrive/gliner_dansk/data/`:
+## Google Drive layout
+
+The notebooks use two folders in `MyDrive`. Create them as below. ✎ marks files you upload
+yourself; everything else is written by a notebook. Paths can be changed in each notebook's
+settings cell: `DRIVE_ROOT` (notebooks 1, 4) and `ROOT` (notebooks 2, 3, 5).
 
 ```
-reddit_da_train.jsonl   bsky_da_train.jsonl   dansk_train.jsonl   # training data, OntoNotes labels
-da_reddit_dev.tsv       da_reddit_test.tsv                          # DaN+ Reddit, rebuilt
-danplus/                                                            # created by notebook 2
+MyDrive/
+├── nerproj/                                   # notebooks 1 and 4 (DRIVE_ROOT)
+│   ├── data/
+│   │   ├── raw/
+│   │   │   ├── dansk/{train,dev,test}.jsonl            ✎ from tools/fetch_dansk.py (notebook 1)
+│   │   │   ├── danplus/da_{twitter,arto}_test.tsv        notebook 1 (DaN+ check before tagging)
+│   │   │   ├── social/{reddit,bsky}_{da,en}.jsonl        notebook 1 (sampled posts)
+│   │   │   └── social_gold/
+│   │   │       ├── to_label_{da,en}.jsonl                notebook 1 (posts to hand-label)
+│   │   │       └── social_gold.jsonl                   ✎ the 800 hand-labelled posts (notebook 4)
+│   │   ├── processed/ontonotes18/<source>/               notebooks 1, 4 (nerproj-prepare)
+│   │   ├── tagged/ontonotes18/gemma4_31b_v1/<source>/    notebooks 1, 4 (nerproj-tag)
+│   │   └── cache/tagger/                                 Gemma's answers; tagging resumes from here
+│   └── outputs/                                          logs (vLLM, Hydra)
+│
+└── gliner_dansk/                              # notebooks 2, 3 and 5 (ROOT)
+    ├── data/
+    │   ├── reddit_da_train.jsonl    ✎ = nerproj/data/tagged/ontonotes18/gemma4_31b_v1/reddit_da/train.jsonl
+    │   ├── bsky_da_train.jsonl      ✎ = nerproj/data/tagged/ontonotes18/gemma4_31b_v1/bsky_da/train.jsonl
+    │   ├── dansk_train.jsonl        ✎ = nerproj/data/processed/ontonotes18/dansk/train.jsonl
+    │   ├── da_reddit_dev.tsv        ✎ from tools/fetch_danplus_reddit.py
+    │   ├── da_reddit_test.tsv       ✎ from tools/fetch_danplus_reddit.py
+    │   └── danplus/                   notebook 2 downloads DaN+ news, Twitter, Arto here
+    ├── results_danplus/               notebook 2 (round 1 runs; best_model/ is the best over both rounds)
+    ├── results_round2/                notebook 3 (round 2 runs, kept and stage-1 models)
+    ├── results_analysis/              notebook 5 (dev predictions, bootstrap, error CSVs)
+    └── results_test/                  notebook 5, section 8 (the one-time DaN+ test run)
 ```
 
-Notebook 0 shows how each file was made. Notebooks 1 and 4 use `MyDrive/nerproj/` instead.
+The five ✎ files in `gliner_dansk/data/` are copies of notebook 1's output under new names, plus
+the rebuilt DaN+ Reddit files. Notebook 0 lists the exact commands.
+
+Run order matters: notebook 3 reads round 1's results from `results_danplus/`, and notebook 5
+reads the models saved by notebooks 2 and 3.
 
 ## Running a notebook on Colab
 
 1. Open the notebook in Colab: File → Open notebook → GitHub, and paste this repository's URL.
 2. Pick the runtime in the table above (Runtime → Change runtime type).
 3. Run the cells from the top. The first cells install packages, check the GPU and mount Drive.
-   If your data is somewhere other than the paths above, change `ROOT` (notebooks 2, 3, 5) or
-   `DRIVE_ROOT` (notebooks 1, 4) in the settings cell.
 
-Notebooks 2, 3 and 5 install what they need with `pip` and need nothing else from this
-repository.
+Notebooks 2, 3 and 5 install what they need with `pip`.
 
-Notebooks 1 and 4 run the `nerproj` package in this repository and start a vLLM server with
-Gemma 4 31B (you may need to accept Gemma's licence on Hugging Face first). As run for the project, they
-took the code from the group's private course repository at a fixed commit. To run them from
-this repository instead:
+Notebooks 1 and 4 clone this repository (`REPO_URL`, `COMMIT = "main"` in the settings cell),
+install the `nerproj` package with `uv`, and start a vLLM server with Gemma 4 31B on an A100
+40 GB (you may need to accept Gemma's licence on Hugging Face first). After a disconnect, run
+the setup sections again; tagging resumes from its cache. Notebook 1 logs to Weights & Biases
+offline; set `WANDB_ONLINE = True` and add a `WANDB_API_KEY` Colab secret to log online.
 
-- **Notebook 1:** in the settings cell, set `REPO_URL` to this repository's URL,
-  `COMMIT = "main"` and `PROJECT_DIR = "/content/repo"`. In the clone cell, use `REPO_URL`
-  instead of `CLONE_URL`, since this repository is public and needs no token. Set
-  `WANDB_ONLINE = False` unless you have a Weights & Biases key in Colab secrets.
-- **Notebook 4:** replace the unzip cell with
-  `!git clone -q <this repository's URL> /content/project/exam_project`, then run the rest.
+The code here is the final version: the prompt of the 2026-12-03 tagging run, plus the OntoNotes
+label conventions and schema-constrained answers added on 2026-12-08. With Gemma's cached
+answers it gives exactly the training data of rounds 1 and 2.
 
-The code here is the final version, with the OntoNotes label conventions added on 2026-12-08.
-Tagging with it gives the labels used in rounds 1 and 2, not the first version from notebook 1's
-run on 2026-12-03.
+## Running locally
 
-## Running the package locally
+The `nerproj` package (Python 3.11):
 
 ```bash
 pip install uv
 uv sync                                   # creates .venv from uv.lock
-export NERPROJ_DATA=/path/to/data         # raw/, processed/, tagged/, cache/
+export NERPROJ_DATA=/path/to/data         # the layout of MyDrive/nerproj/data above
 export NERPROJ_OUT=/path/to/outputs
-uv run nerproj-prepare prepare.sources=[dansk]      # raw DANSK -> unified JSONL
-uv run nerproj-tag tagger=gemma4                    # tag posts (needs a vLLM server or Gemma's cached answers)
+uv run nerproj-prepare prepare.sources=[dansk]      # raw DANSK -> processed/
+uv run nerproj-tag tagger=gemma4                    # tag posts (needs a vLLM server, or Gemma's cached answers)
 ```
 
 The commands take Hydra overrides; the settings they read are in `configs/`.
 
-`span_adv_score.ipynb` runs locally. It reads the hand labels, Gemma's labels and the
-prediction files of notebook 5 from a folder `../Evaulatation/` next to `notebooks/`; set the
-paths in its first cells.
+`span_adv_score.ipynb` (agreement and span scores) runs locally on CPU. It reads, relative to
+`notebooks/`:
+
+```
+../Evaulatation/
+├── nerproj_share/01_hand_labels/            THF_400.jsonl, ao_400.jsonl, THF_second_labels_on_50_ao_bsky_da.jsonl
+├── nerproj_share/02_gemma_labels/           gemma_social_gold_800.jsonl (notebook 4's tagged social_gold)
+├── nerproj_share/05_analysis_dev/           predictions_dev_*_s1.jsonl (notebook 5)
+├── ao_overlap_annotations/                  ao_da_overlap.jsonl, ao_en_overlap.jsonl
+└── test_eval_results/                       predictions_test_*_s1.jsonl (notebook 5, section 8)
+```
