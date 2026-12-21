@@ -1,0 +1,32 @@
+# Local vLLM server running Gemma 4 31B (Colab G4, bf16; add --quantization fp8 if memory is short).
+name: gemma4_31b_v1
+backend: openai_compat
+model: google/gemma-4-31B-it
+base_url: http://localhost:8000/v1
+api_key_env: null
+prompt: prompts/tag_v1.txt
+temperature: 0.0
+max_concurrency: 64
+sources: [reddit_da, reddit_en, bsky_da, bsky_en]
+quality_check: true
+quality_sources: [dansk]
+target: social             # social | social_gold (LLM labels for the agreement check)
+quality_n: 200
+allow_fake: false
+# vLLM constrains decoding to a JSON schema (entities list, label from the active label set),
+# so answers always parse; max_tokens stops runaway answers from cutting the JSON short.
+json_schema: true
+max_tokens: 1024
+# Re-ask posts whose cached answer still does not parse (e.g. after a prompt/setting fix).
+retry_malformed: true
+# Verify against the chat template on the first smoke run; set to null if no such switch exists.
+extra_body:
+  chat_template_kwargs:
+    enable_thinking: false
+gate:
+  enabled: true
+  min_f1: 60
+  force: false
+  files:
+    twitter: ${paths.raw_dir}/danplus/da_twitter_test.tsv
+    arto: ${paths.raw_dir}/danplus/da_arto_test.tsv

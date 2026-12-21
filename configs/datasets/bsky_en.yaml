@@ -1,0 +1,9 @@
+# Raw social posts: JSONL {"id","text","lang","platform"}. Personal data — never uploaded.
+# prepare: pseudonymised + split into train / silver_eval; nerproj-tag adds LLM labels.
+format: social_raw
+lang: en
+social: true
+upload: false
+paths:
+  all: ${paths.raw_dir}/social/bsky_en.jsonl
+label_map: {}

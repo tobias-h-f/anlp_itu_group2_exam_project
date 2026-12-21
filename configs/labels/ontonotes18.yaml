@@ -1,0 +1,23 @@
+# The 18 OntoNotes 5.0 entity types (shared by DANSK and OntoNotes English).
+# Values are the natural-language prompts given to GLiNER and the tagging LLM.
+name: ontonotes18
+labels:
+  PERSON: person
+  NORP: nationality, religious or political group
+  FAC: building, airport, highway, bridge or other facility
+  ORG: organization, company, agency or institution
+  GPE: country, city or state
+  LOC: non-political location, mountain range, body of water
+  PRODUCT: product, vehicle, food or other object
+  EVENT: named event such as a hurricane, battle, war or sports event
+  WORK_OF_ART: title of a book, song, film or other work of art
+  LAW: named law or legal document
+  LANGUAGE: named language
+  DATE: date or period
+  TIME: time of day
+  PERCENT: percentage
+  MONEY: monetary value
+  QUANTITY: measurement such as weight or distance
+  ORDINAL: ordinal number such as first or second
+  CARDINAL: cardinal number
+# identity mapping is implied when from_ontonotes is omitted

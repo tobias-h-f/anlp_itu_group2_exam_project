@@ -1,0 +1,53 @@
+# Root config. Override anything on the command line, e.g.
+#   nerproj-train schedule=gold_then_social labels=coarse seed=7
+defaults:
+  - labels: ontonotes18
+  - model: gliner_multi
+  - schedule: gold_only
+  - tagger: fake
+  - eval: default
+  - tracking: default
+  - sample: default
+  - datasets@datasets.dansk: dansk
+  - datasets@datasets.ontonotes: ontonotes
+  - datasets@datasets.reddit_da: reddit_da
+  - datasets@datasets.reddit_en: reddit_en
+  - datasets@datasets.bsky_da: bsky_da
+  - datasets@datasets.bsky_en: bsky_en
+  - datasets@datasets.social_gold: social_gold
+  - _self_
+
+seed: 42
+
+paths:
+  data_dir: ${oc.env:NERPROJ_DATA,data}
+  output_dir: ${oc.env:NERPROJ_OUT,outputs}
+  raw_dir: ${paths.data_dir}/raw
+  processed_dir: ${paths.data_dir}/processed/${labels.name}
+
+prepare:
+  sources: null          # null = every dataset in `datasets`
+
+# Bring labels in line with OntoNotes 5.0 (src/nerproj/data/conventions.py): applied in
+# nerproj-prepare to datasets with `conventions: true` (DANSK) and in nerproj-tag to every LLM
+# answer (not the DaN+ gate). OntoNotes and the hand labels are never changed.
+conventions: true
+
+social:
+  # Hand-labelled posts: their ids are excluded from training, silver eval and tagging.
+  gold_ids_path: ${datasets.social_gold.paths.test}
+  silver_eval_fraction: 0.1
+  # Train on only the nested 1x/2x subset of each social pool (ids in raw/social/levels.json).
+  level: null   # null | 1x | 2x | 4x
+  # Where nerproj-tag writes tagged social data and nerproj-train reads it.
+  # Both processed/ and tagged/ are separated per label set, so teammates using different
+  # label sets never overwrite each other's data.
+  tagged_dir: ${paths.data_dir}/tagged/${labels.name}/${tagger.name}
+
+hydra:
+  run:
+    dir: ${paths.output_dir}/hydra/${now:%Y-%m-%d}/${now:%H-%M-%S}
+  sweep:
+    dir: ${paths.output_dir}/multirun/${now:%Y-%m-%d}/${now:%H-%M-%S}
+  job:
+    chdir: false

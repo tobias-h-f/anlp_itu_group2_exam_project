@@ -1,0 +1,10 @@
+# Hand-labelled social posts in the unified JSONL format (OntoNotes labels).
+# Used only for evaluation and LLM-vs-human comparison. Never trained on.
+format: unified
+lang: mixed
+social: true
+eval_only: true          # schedules may not put this dataset in a training mixture
+upload: false
+paths:
+  test: ${paths.raw_dir}/social_gold/social_gold.jsonl
+label_map: {}

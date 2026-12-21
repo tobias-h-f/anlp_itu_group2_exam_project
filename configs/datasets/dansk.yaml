@@ -1,0 +1,36 @@
+# DANSK — Danish fine-grained NER (OntoNotes types). https://huggingface.co/datasets/chcaa/dansk-ner
+# Download: uv run python tools/fetch_dansk.py (pinned revision; see docs/data.md "Raw data: DANSK").
+# Label strings checked against the download 2026-12-06: all mapped, 0 unmapped.
+format: char_spans
+lang: da
+social: false
+upload: true             # open licence -> files may be uploaded to W&B
+conventions: true        # relabel to OntoNotes conventions in prepare (holidays DATE, `den` in dates, ...)
+fields: {text: text, ents: ents, start: start, end: end, label: label}
+paths:
+  train: ${paths.raw_dir}/dansk/train.jsonl
+  dev: ${paths.raw_dir}/dansk/dev.jsonl
+  test: ${paths.raw_dir}/dansk/test.jsonl
+label_map:
+  PERSON: PERSON
+  NORP: NORP
+  FACILITY: FAC
+  FAC: FAC
+  ORGANIZATION: ORG
+  ORG: ORG
+  GPE: GPE
+  LOCATION: LOC
+  LOC: LOC
+  PRODUCT: PRODUCT
+  EVENT: EVENT
+  WORK OF ART: WORK_OF_ART
+  WORK_OF_ART: WORK_OF_ART
+  LAW: LAW
+  LANGUAGE: LANGUAGE
+  DATE: DATE
+  TIME: TIME
+  PERCENT: PERCENT
+  MONEY: MONEY
+  QUANTITY: QUANTITY
+  ORDINAL: ORDINAL
+  CARDINAL: CARDINAL

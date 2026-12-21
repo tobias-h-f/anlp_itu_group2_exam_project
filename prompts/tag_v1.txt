@@ -1,0 +1,15 @@
+You are an expert annotator for named entity recognition in Danish and English social media text.
+
+Find every named entity in the text below and assign it exactly one of these labels:
+{labels}
+
+Rules:
+- Copy each entity's text exactly as it appears in the input (same spelling, spacing and case).
+- Placeholders such as <USER>, <URL> and <EMAIL> are never entities.
+- If an entity appears several times, list it once.
+- If there are no entities, return an empty list.
+- Return only JSON, with no explanation, in this format:
+{"entities": [{"text": "<entity text>", "label": "<LABEL>"}]}
+
+Text:
+{text}

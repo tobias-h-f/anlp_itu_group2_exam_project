@@ -1,0 +1,26 @@
+# Test/dev backend: returns no entities without calling any service.
+name: fake
+backend: fake
+model: none
+base_url: null
+api_key_env: null
+prompt: prompts/tag_v1.txt
+temperature: 0.0
+max_concurrency: 1
+sources: [reddit_da, reddit_en, bsky_da, bsky_en]
+quality_check: false
+quality_sources: [dansk]   # add ontonotes only if the LLM provider may see LDC text
+target: social             # social | social_gold (LLM labels for the agreement check)
+quality_n: 200
+allow_fake: false          # nerproj-train refuses fake-tagged data unless true (tests)
+json_schema: false        # true: constrain output to the entity JSON schema (vLLM, OpenAI)
+max_tokens: null
+retry_malformed: false    # true: re-ask posts whose cached answer does not parse
+extra_body: null            # passed to chat.completions.create(extra_body=...)
+gate:                      # DaN+ quality gate before tagging (logic: nerproj.tagging.gate)
+  enabled: false
+  min_f1: 60               # micro-F1 x 100
+  force: false             # run anyway when below min_f1 (logged)
+  files:
+    twitter: ${paths.raw_dir}/danplus/da_twitter_test.tsv
+    arto: ${paths.raw_dir}/danplus/da_arto_test.tsv

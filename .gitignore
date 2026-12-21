@@ -1,0 +1,14 @@
+.superpowers/
+/data/
+/outputs/
+/wandb/
+/multirun/
+.venv/
+__pycache__/
+*.pyc
+*.sif
+.pytest_cache/
+.ruff_cache/
+
+# upload folder made by notebooks/0_data_preparation.ipynb (post text)
+gliner_upload/

@@ -1,0 +1,18 @@
+# nerproj-sample: draw sized, disjoint social samples (tagging pool + hand-label pool).
+# Literal, not ${seed}: changing it reshuffles BOTH pools (the hand-label set changes).
+seed: 42
+# Refuse to rewrite to_label_<lang>.jsonl once raw/social_gold/annotated/ has files.
+allow_relabel: false
+gold_pool_fraction: 0.1
+buffer: 0.05
+min_tokens: 5
+max_tokens: 120
+min_lang_conf: 0.8
+train_words_4x: {da: 180000, en: 120000}
+gold_posts: {da: 400, en: 400}
+gold_double: {da: 100, en: 100}
+sources:      # order matters: dedupe keeps the first occurrence; per language reddit first
+  reddit_da: {hf: DDSC/reddit-da, config: default, revision: bc1302039dd6176aa5ce42342a25549c36587dc8, text_field: text, id_field: id, lang: da, platform: reddit, scan_rows: 300000}
+  bsky_da: {hf: agentlans/bluesky, config: da, revision: 3cf95c15bfcd91a784c80d0d81f3fe8003d24303, text_field: text, id_field: null, lang: da, platform: bluesky, scan_rows: null}
+  reddit_en: {hf: sentence-transformers/reddit, config: pair, revision: 44155a621e00960eb1443e8676a9aca284178793, text_field: body, id_field: null, lang: en, platform: reddit, scan_rows: 200000}
+  bsky_en: {hf: agentlans/bluesky, config: en, revision: 3cf95c15bfcd91a784c80d0d81f3fe8003d24303, text_field: text, id_field: null, lang: en, platform: bluesky, scan_rows: 100000}

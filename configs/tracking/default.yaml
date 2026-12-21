@@ -1,0 +1,4 @@
+entity: null                   # W&B team name; null = your default entity
+project: gliner-da-en
+mode: ${oc.env:WANDB_MODE,offline}   # online | offline | disabled
+dir: ${oc.env:WANDB_DIR,${paths.output_dir}}   # W&B writes <dir>/wandb/ (offline runs to sync)

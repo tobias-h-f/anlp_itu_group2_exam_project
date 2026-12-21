@@ -1,0 +1,28 @@
+# OntoNotes 5.0 English (LDC licence — never uploaded). CoNLL/BIO export, last column = tag.
+format: conll
+lang: en
+social: false
+upload: false
+paths:
+  train: ${paths.raw_dir}/ontonotes/train.conll
+  dev: ${paths.raw_dir}/ontonotes/dev.conll
+  test: ${paths.raw_dir}/ontonotes/test.conll
+label_map:
+  PERSON: PERSON
+  NORP: NORP
+  FAC: FAC
+  ORG: ORG
+  GPE: GPE
+  LOC: LOC
+  PRODUCT: PRODUCT
+  EVENT: EVENT
+  WORK_OF_ART: WORK_OF_ART
+  LAW: LAW
+  LANGUAGE: LANGUAGE
+  DATE: DATE
+  TIME: TIME
+  PERCENT: PERCENT
+  MONEY: MONEY
+  QUANTITY: QUANTITY
+  ORDINAL: ORDINAL
+  CARDINAL: CARDINAL

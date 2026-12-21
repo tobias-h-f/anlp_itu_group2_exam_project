@@ -1,0 +1,27 @@
+# Any OpenAI-compatible endpoint: hosted APIs or local vLLM / Ollama / llama.cpp servers.
+# Set `name` to something unique per model+prompt: it names the output folder.
+name: openai_compat_v1
+backend: openai_compat
+model: ???                     # e.g. gpt-4o-mini, or a local model id
+base_url: null                 # e.g. http://localhost:8000/v1 for vLLM
+api_key_env: OPENAI_API_KEY
+prompt: prompts/tag_v1.txt
+temperature: 0.0
+max_concurrency: 4
+sources: [reddit_da, reddit_en, bsky_da, bsky_en]
+quality_check: false
+quality_sources: [dansk]   # add ontonotes only if the LLM provider may see LDC text
+target: social             # social | social_gold (LLM labels for the agreement check)
+quality_n: 200
+allow_fake: false
+json_schema: false        # true: constrain output to the entity JSON schema (vLLM, OpenAI)
+max_tokens: null
+retry_malformed: false    # true: re-ask posts whose cached answer does not parse
+extra_body: null            # passed to chat.completions.create(extra_body=...)
+gate:                      # DaN+ quality gate before tagging (logic: nerproj.tagging.gate)
+  enabled: false
+  min_f1: 60               # micro-F1 x 100
+  force: false             # run anyway when below min_f1 (logged)
+  files:
+    twitter: ${paths.raw_dir}/danplus/da_twitter_test.tsv
+    arto: ${paths.raw_dir}/danplus/da_arto_test.tsv

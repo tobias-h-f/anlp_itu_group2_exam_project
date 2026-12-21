@@ -1,0 +1,4 @@
+# Evaluate the untrained base model only (baseline line on the dashboard).
+name: zero_shot
+init_from: base
+stages: []

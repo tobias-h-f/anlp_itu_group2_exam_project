@@ -1,0 +1,9 @@
+name: urchade/gliner_multi-v2.1
+max_len: 384
+threshold: 0.5
+# training defaults (per-stage lr / batch_size / steps live in the schedule)
+warmup_ratio: 0.1
+weight_decay: 0.01
+negatives: 1.0
+bf16: false
+freeze_components: []    # e.g. [text_encoder] to train only the span/label heads (low memory)

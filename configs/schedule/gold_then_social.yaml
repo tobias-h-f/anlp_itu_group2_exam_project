@@ -1,0 +1,13 @@
+name: gold_then_social
+init_from: base
+stages:
+  - name: gold
+    mixture: {dansk: 0.5, ontonotes: 0.5}
+    steps: 5000
+    batch_size: 8
+    lr: 5.0e-6
+  - name: gold+social
+    mixture: {dansk: 0.3, ontonotes: 0.3, reddit_da: 0.1, reddit_en: 0.1, bsky_da: 0.1, bsky_en: 0.1}
+    steps: 3000
+    batch_size: 8
+    lr: 5.0e-6

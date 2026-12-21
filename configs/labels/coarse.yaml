@@ -1,0 +1,26 @@
+# CoNLL-style coarse label set, derived from OntoNotes labels.
+name: coarse
+labels:
+  PER: person
+  LOC: location, country, city or facility
+  ORG: organization, company, agency or institution
+  MISC: other named entity such as a nationality, product, event, law, language or work of art
+from_ontonotes:
+  PERSON: PER
+  ORG: ORG
+  GPE: LOC
+  LOC: LOC
+  FAC: LOC
+  NORP: MISC
+  PRODUCT: MISC
+  EVENT: MISC
+  WORK_OF_ART: MISC
+  LAW: MISC
+  LANGUAGE: MISC
+  DATE: null
+  TIME: null
+  PERCENT: null
+  MONEY: null
+  QUANTITY: null
+  ORDINAL: null
+  CARDINAL: null

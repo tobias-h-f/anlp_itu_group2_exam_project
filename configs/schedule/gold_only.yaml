@@ -1,0 +1,8 @@
+name: gold_only
+init_from: base           # base | local path | artifact:<name>:<alias>
+stages:
+  - name: gold
+    mixture: {dansk: 0.5, ontonotes: 0.5}
+    steps: 5000
+    batch_size: 8
+    lr: 5.0e-6

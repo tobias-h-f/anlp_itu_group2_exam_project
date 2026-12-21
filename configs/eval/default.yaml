@@ -1,0 +1,13 @@
+mode: suites                   # suites | compare
+model: base                    # base | local path | artifact:<name>:<alias>
+batch_size: 8
+max_error_samples: 50
+select_metric: dansk-test/all/micro_f1   # picks the run-<id>-best model alias during training
+suites:
+  dansk-test: {dataset: dansk, split: test}
+  ontonotes-test: {dataset: ontonotes, split: test}
+  social-gold: {dataset: social_gold, split: test}
+  # enable once the LLM-vs-human agreement gate passes:
+  # social-silver-eval-reddit_da: {dataset: reddit_da, split: silver_eval}
+reference: null                # compare mode: path to reference annotations (e.g. human)
+candidate: null                # compare mode: path to candidate annotations (e.g. LLM)
