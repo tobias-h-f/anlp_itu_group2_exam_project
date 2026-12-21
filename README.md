@@ -29,7 +29,7 @@ Run them in this order. All of them are written for Google Colab with Google Dri
 | 1 | `1_llm_tagging_colab.ipynb` | Samples Reddit/Bluesky posts and tags them with Gemma 4 31B through vLLM (the silver data) | Colab A100 40 GB |
 | 2 | `2_round1_sources.ipynb` | Round 1: GLiNER fine-tuned on each source alone (DANSK, DaN+ news, Reddit, Bluesky) and all four mixed | Colab GPU |
 | 3 | `3_round2_staged_training.ipynb` | Round 2: staged training (gold → silver, silver → gold, with/without replay, gold → gold control) | Colab GPU |
-| 4 | `4_gemma_vs_hand_labels_colab.ipynb` | Gemma tags the 800 hand-labelled posts and is scored against them | Colab A100 40 GB |
+| 4 | `4_gemma_vs_hand_labels_colab.ipynb` | Gemma tags the hand-labelled posts and is scored against them (the report uses the 400 Danish posts) | Colab A100 40 GB |
 | 5 | `5_error_analysis.ipynb` | Error analysis on DaN+ dev; section 8 is the final, one-time run on DaN+ test | Colab CPU or GPU |
 | – | `span_adv_score.ipynb` | Annotator agreement (Cohen's kappa, span F1) and span-level scores of the final models | Local, CPU |
 
@@ -44,7 +44,7 @@ Run them in this order. All of them are written for Google Colab with Google Dri
 | DaN+ Reddit dev/test | DaN+ ships these labels without text. `tools/fetch_danplus_reddit.py` rebuilds them from a Pushshift dump of r/Denmark; usage is at the top of the script |
 | Reddit/Bluesky posts | Sampled by notebook 1 (`nerproj-sample`) from public Hugging Face datasets at pinned revisions (`configs/sample/default.yaml`), then pseudonymised |
 | Gemma's labels | Made by notebook 1. Gemma's answers are cached, so with the cache the tagged files can be rebuilt without a GPU |
-| Our 800 hand-labelled posts | **Not public** (posts by real users, GDPR). Needed only by notebook 4 and `span_adv_score.ipynb` |
+| Our 400 Danish hand-labelled posts | **Not public** (posts by real users, GDPR). Needed only by notebook 4 and `span_adv_score.ipynb` |
 
 ## Google Drive layout
 
@@ -62,7 +62,7 @@ MyDrive/
 │   │   │   ├── social/{reddit,bsky}_{da,en}.jsonl        notebook 1 (sampled posts)
 │   │   │   └── social_gold/
 │   │   │       ├── to_label_{da,en}.jsonl                notebook 1 (posts to hand-label)
-│   │   │       └── social_gold.jsonl                   ✎ the 800 hand-labelled posts (notebook 4)
+│   │   │       └── social_gold.jsonl                   ✎ the hand-labelled posts (notebook 4)
 │   │   ├── processed/ontonotes18/<source>/               notebooks 1, 4 (nerproj-prepare)
 │   │   ├── tagged/ontonotes18/gemma4_31b_v1/<source>/    notebooks 1, 4 (nerproj-tag)
 │   │   └── cache/tagger/                                 Gemma's answers; tagging resumes from here
@@ -126,9 +126,9 @@ The commands take Hydra overrides; the settings they read are in `configs/`.
 
 ```
 ../Evaulatation/
-├── nerproj_share/01_hand_labels/            THF_400.jsonl, ao_400.jsonl, THF_second_labels_on_50_ao_bsky_da.jsonl
-├── nerproj_share/02_gemma_labels/           gemma_social_gold_800.jsonl (notebook 4's tagged social_gold)
+├── nerproj_share/01_hand_labels/            annotator1_400.jsonl, annotator2_400.jsonl, annotator1_second_labels_on_50_annotator2_bsky_da.jsonl
+├── nerproj_share/02_gemma_labels/           gemma_social_gold.jsonl (notebook 4's tagged social_gold)
 ├── nerproj_share/05_analysis_dev/           predictions_dev_*_s1.jsonl (notebook 5)
-├── ao_overlap_annotations/                  ao_da_overlap.jsonl, ao_en_overlap.jsonl
+├── annotator2_overlap_annotations/          annotator2_da_overlap.jsonl, annotator2_en_overlap.jsonl
 └── test_eval_results/                       predictions_test_*_s1.jsonl (notebook 5, section 8)
 ```
