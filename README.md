@@ -31,7 +31,7 @@ Run them in this order. All of them are written for Google Colab with Google Dri
 | 3 | `3_round2_staged_training.ipynb` | Round 2: staged training (gold → silver, silver → gold, with/without replay, gold → gold control) | Colab GPU |
 | 4 | `4_gemma_vs_hand_labels_colab.ipynb` | Gemma tags the hand-labelled posts and is scored against them (the report uses the 400 Danish posts) | Colab A100 40 GB |
 | 5 | `5_error_analysis.ipynb` | Error analysis on DaN+ dev; section 8 is the final, one-time run on DaN+ test | Colab CPU or GPU |
-| – | `span_adv_score.ipynb` | Annotator agreement (Cohen's kappa, span F1) and span-level scores of the final models | Local, CPU |
+| 6 | `6_span_adv_score.ipynb` | Annotator agreement (Cohen's kappa, span F1) and span-level scores of the final models | Local, CPU |
 
 ## Data
 
@@ -44,7 +44,7 @@ Run them in this order. All of them are written for Google Colab with Google Dri
 | DaN+ Reddit dev/test | DaN+ ships these labels without text. `tools/fetch_danplus_reddit.py` rebuilds them from a Pushshift dump of r/Denmark; usage is at the top of the script |
 | Reddit/Bluesky posts | Sampled by notebook 1 (`nerproj-sample`) from public Hugging Face datasets at pinned revisions (`configs/sample/default.yaml`), then pseudonymised |
 | Gemma's labels | Made by notebook 1. Gemma's answers are cached, so with the cache the tagged files can be rebuilt without a GPU |
-| Our 400 Danish hand-labelled posts | **Not public** (posts by real users, GDPR). Needed only by notebook 4 and `span_adv_score.ipynb` |
+| Our 400 Danish hand-labelled posts | **Not public** (posts by real users, GDPR). Needed only by notebook 4 and `6_span_adv_score.ipynb` |
 
 ## Google Drive layout
 
@@ -121,7 +121,7 @@ uv run nerproj-tag tagger=gemma4                    # tag posts (needs a vLLM se
 
 The commands take Hydra overrides; the settings they read are in `configs/`.
 
-`span_adv_score.ipynb` (agreement and span scores) runs locally on CPU. It reads, relative to
+`6_span_adv_score.ipynb` (agreement and span scores) runs locally on CPU. It reads, relative to
 `notebooks/`:
 
 ```
